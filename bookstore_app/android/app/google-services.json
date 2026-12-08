@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "890013925004",
+    "project_id": "book-store-flutter-application",
+    "storage_bucket": "book-store-flutter-application.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:890013925004:android:0153332e8a6408acc6c5a9",
+        "android_client_info": {
+          "package_name": "com.example.bookstore_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCwkbmrc1-i3SV3TvgxSwX2WMk1la9M8iI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
