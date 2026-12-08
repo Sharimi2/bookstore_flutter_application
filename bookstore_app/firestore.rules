@@ -1,0 +1,267 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function activeUser(uid) {
+      return signedIn()
+        && request.auth.uid == uid
+        && exists(/databases/$(database)/documents/users/$(uid))
+        && get(/databases/$(database)/documents/users/$(uid)).data.accountDisabled == false;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountDisabled == false;
+    }
+
+    function validBook(d) {
+      return d.keys().hasAll([
+          'title', 'author', 'genre', 'description', 'coverUrl', 'price',
+          'popularity', 'releaseDate', 'isBestseller', 'isNewArrival', 'createdAt'
+        ])
+        && d.keys().hasOnly([
+          'title', 'author', 'genre', 'description', 'coverUrl', 'price',
+          'popularity', 'releaseDate', 'isBestseller', 'isNewArrival', 'createdAt'
+        ])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+        && d.author is string && d.author.size() > 0 && d.author.size() <= 200
+        && d.genre is string && d.genre.size() <= 100
+        && d.description is string && d.description.size() <= 5000
+        && d.coverUrl is string && d.coverUrl.size() <= 2048
+        && (d.price is int || d.price is float) && d.price >= 0 && d.price <= 1000000
+        && d.popularity is int && d.popularity >= 0 && d.popularity <= 2147483647
+        && d.releaseDate is timestamp
+        && d.isBestseller is bool
+        && d.isNewArrival is bool
+        && d.createdAt is timestamp;
+    }
+
+    function validProfile(d) {
+      return d.keys().hasAll([
+          'uid', 'email', 'displayName', 'phone', 'shippingAddress',
+          'demoPaymentLabel', 'role', 'createdAt', 'accountDisabled'
+        ])
+        && d.keys().hasOnly([
+          'uid', 'email', 'displayName', 'phone', 'shippingAddress',
+          'demoPaymentLabel', 'role', 'createdAt', 'accountDisabled'
+        ])
+        && d.uid is string && d.uid.size() <= 128
+        && d.email is string && d.email.size() <= 254
+        && d.displayName is string && d.displayName.size() <= 100
+        && d.phone is string && d.phone.size() <= 32
+        && d.shippingAddress is map && d.shippingAddress.size() <= 12
+        && d.demoPaymentLabel is string && d.demoPaymentLabel.size() <= 80
+        && d.role is string && (d.role == 'customer' || d.role == 'admin')
+        && d.createdAt is timestamp
+        && d.accountDisabled is bool;
+    }
+
+    function validCartItem(d, bookId) {
+      return d.keys().hasAll(['bookId', 'quantity'])
+        && d.keys().hasOnly(['bookId', 'quantity'])
+        && d.bookId is string
+        && d.bookId == bookId
+        && d.quantity is int
+        && d.quantity >= 1
+        && d.quantity <= 99;
+    }
+
+    function validWishlistItem(d, bookId) {
+      return d.keys().hasAll(['bookId', 'createdAt'])
+        && d.keys().hasOnly(['bookId', 'createdAt'])
+        && d.bookId is string
+        && d.bookId == bookId
+        && d.createdAt is timestamp;
+    }
+
+    function validOrder(d) {
+      return d.keys().hasAll([
+          'userId', 'items', 'total', 'paymentMethod', 'shippingAddress',
+          'status', 'createdAt'
+        ])
+        && d.keys().hasOnly([
+          'userId', 'items', 'total', 'paymentMethod', 'shippingAddress',
+          'status', 'createdAt'
+        ])
+        && d.userId is string && d.userId.size() <= 128
+        && d.items is list && d.items.size() >= 1 && d.items.size() <= 50
+        && (d.total is int || d.total is float)
+        && d.total >= 0 && d.total <= 1000000
+        && d.paymentMethod is string && d.paymentMethod == 'demo'
+        && d.shippingAddress is map && d.shippingAddress.size() <= 12
+        && d.status is string && d.status.size() > 0 && d.status.size() <= 32
+        && d.createdAt is timestamp;
+    }
+
+    function validReview(d) {
+      return d.keys().hasAll([
+          'bookId', 'userId', 'rating', 'comment', 'likes', 'createdAt'
+        ])
+        && d.keys().hasOnly([
+          'bookId', 'userId', 'rating', 'comment', 'likes', 'createdAt'
+        ])
+        && d.bookId is string && d.bookId.size() > 0 && d.bookId.size() <= 128
+        && d.userId is string && d.userId.size() > 0 && d.userId.size() <= 128
+        && d.rating is int && d.rating >= 1 && d.rating <= 5
+        && d.comment is string && d.comment.size() <= 2000
+        && d.likes is list && d.likes.size() <= 100
+        && d.createdAt is timestamp;
+    }
+
+    match /books/{bookId} {
+      allow read: if true;
+      allow create: if isAdmin() && validBook(request.resource.data);
+      allow update: if isAdmin()
+        && validBook(request.resource.data)
+        && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isAdmin();
+    }
+
+    match /users/{uid} {
+      allow get, list: if signedIn() && (request.auth.uid == uid || isAdmin());
+
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && validProfile(request.resource.data)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email is string
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == 'customer'
+        && request.resource.data.accountDisabled == false
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if (
+          signedIn()
+          && request.auth.uid == uid
+          && validProfile(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['displayName', 'phone', 'shippingAddress', 'demoPaymentLabel'])
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.email == resource.data.email
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.createdAt == resource.data.createdAt
+          && request.resource.data.accountDisabled == resource.data.accountDisabled
+        )
+        || (
+          isAdmin()
+          && validProfile(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['accountDisabled'])
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.email == resource.data.email
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.createdAt == resource.data.createdAt
+        );
+
+      allow delete: if false;
+
+      match /cart/{bookId} {
+        allow read: if activeUser(uid);
+        allow create, update: if activeUser(uid)
+          && validCartItem(request.resource.data, bookId);
+        allow delete: if activeUser(uid);
+      }
+
+      match /wishlist/{bookId} {
+        allow read: if activeUser(uid);
+        allow create: if activeUser(uid)
+          && validWishlistItem(request.resource.data, bookId)
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if activeUser(uid);
+      }
+    }
+
+    match /orders/{orderId} {
+      allow create: if signedIn()
+        && activeUser(request.auth.uid)
+        && validOrder(request.resource.data)
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+
+      allow get, list: if isAdmin()
+        || (
+          signedIn()
+          && activeUser(request.auth.uid)
+          && resource.data.userId == request.auth.uid
+        );
+
+      allow update: if isAdmin()
+        && validOrder(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.items == resource.data.items
+        && request.resource.data.total == resource.data.total
+        && request.resource.data.paymentMethod == resource.data.paymentMethod
+        && request.resource.data.shippingAddress == resource.data.shippingAddress
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      allow delete: if false;
+    }
+
+    match /reviews/{reviewId} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && activeUser(request.auth.uid)
+        && validReview(request.resource.data)
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.likes.size() == 0
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if (
+          signedIn()
+          && activeUser(request.auth.uid)
+          && validReview(request.resource.data)
+          && resource.data.userId == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['rating', 'comment'])
+            && request.resource.data.bookId == resource.data.bookId
+            && request.resource.data.userId == resource.data.userId
+            && request.resource.data.createdAt == resource.data.createdAt
+            && request.resource.data.likes == resource.data.likes
+        )
+        || (
+          signedIn()
+          && activeUser(request.auth.uid)
+          && validReview(request.resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['likes'])
+            && resource.data.likes.size() == resource.data.likes.toSet().size()
+            && request.resource.data.likes.size()
+              == request.resource.data.likes.toSet().size()
+            && (
+              (
+                !resource.data.likes.hasAny([request.auth.uid])
+                && request.resource.data.likes.hasAny([request.auth.uid])
+                && request.resource.data.likes.size() == resource.data.likes.size() + 1
+                && request.resource.data.likes.toSet()
+                  == resource.data.likes.toSet().union([request.auth.uid].toSet())
+              )
+              ||
+              (
+                resource.data.likes.hasAny([request.auth.uid])
+                && !request.resource.data.likes.hasAny([request.auth.uid])
+                && request.resource.data.likes.size() == resource.data.likes.size() - 1
+                && request.resource.data.likes.toSet()
+                  == resource.data.likes.toSet().difference([request.auth.uid].toSet())
+              )
+            )
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

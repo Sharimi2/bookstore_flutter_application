@@ -1,1 +1,26 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"book-store-flutter-application","appId":"1:890013925004:android:0153332e8a6408acc6c5a9","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"book-store-flutter-application","configurations":{"android":"1:890013925004:android:0153332e8a6408acc6c5a9","ios":"1:890013925004:ios:95c068d1ff3f1990c6c5a9"}}}}}}
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "book-store-flutter-application",
+          "appId": "1:890013925004:android:0153332e8a6408acc6c5a9",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "book-store-flutter-application",
+          "configurations": {
+            "android": "1:890013925004:android:0153332e8a6408acc6c5a9",
+            "ios": "1:890013925004:ios:95c068d1ff3f1990c6c5a9"
+          }
+        }
+      }
+    }
+  }
+}
