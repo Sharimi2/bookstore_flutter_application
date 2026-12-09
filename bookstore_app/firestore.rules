@@ -17,7 +17,7 @@ service cloud.firestore {
       return signedIn()
         && exists(/databases/$(database)/documents/users/$(request.auth.uid))
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountDisabled == false;
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('accountDisabled', false) == false;
     }
 
     function validBook(d) {
