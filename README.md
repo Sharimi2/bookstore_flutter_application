@@ -15,6 +15,17 @@ The repository's `docs/` folder contains the submission/package artifacts for th
 | [`docs/eProject Submission.xlsx`](./docs/eProject%20Submission.xlsx) | eProject submission spreadsheet (centre/batch/date/team/enrollment/student/course/semester fields). |
 | [`docs/App_BookStore.zip`](./docs/App_BookStore.zip) | Packaged eProject submission bundle. Its contents include `App-BookStore.doc`, `eProject_Feeback_Form.xls`, `eProject_Status_Report(V1).xls`, and `Readme-Student Guide-eProject Process.txt`. |
 
+### Architecture diagrams
+
+The [`docs/diagrams/`](./docs/diagrams/README.md) folder contains Mermaid diagrams for the system:
+
+| Document | Contents |
+| --- | --- |
+| [Data Flow Diagrams](./docs/diagrams/dfd.md) | Level 0 context diagram and Level 1 process/data-store diagram. |
+| [Flowcharts](./docs/diagrams/flowcharts.md) | Authentication, shopping/checkout, review, and admin workflows. |
+| [Process Diagrams](./docs/diagrams/process-diagrams.md) | Sequence diagrams for registration, sign-in, cart, checkout, reviews, and admin actions. |
+| [Database Design](./docs/diagrams/database-design.md) | Firestore document model, ER diagram, field dictionary, relationships, and access rules. |
+
 ### Related project documents (repository root)
 
 These root-level files are the same submission/process documents referenced by the packaged bundle:
