@@ -6,14 +6,16 @@ The Flutter app lives in [`bookstore_app/`](./bookstore_app/). The existing app-
 
 ## Documentation
 
-### `docs/` folder
+All project documentation, submission artifacts, screenshots, and the demo video are under [`docs/`](./docs/). The eProject template files and student guide are bundled inside [`docs/App_BookStore.zip`](./docs/App_BookStore.zip) rather than duplicated at the repository root.
 
-The repository's `docs/` folder contains the submission/package artifacts for this project:
-
-| File | Description |
+| Path | Description |
 | --- | --- |
 | [`docs/eProject Submission.xlsx`](./docs/eProject%20Submission.xlsx) | eProject submission spreadsheet (centre/batch/date/team/enrollment/student/course/semester fields). |
-| [`docs/App_BookStore.zip`](./docs/App_BookStore.zip) | Packaged eProject submission bundle. Its contents include `App-BookStore.doc`, `eProject_Feeback_Form.xls`, `eProject_Status_Report(V1).xls`, and `Readme-Student Guide-eProject Process.txt`. |
+| [`docs/App_BookStore.zip`](./docs/App_BookStore.zip) | Packaged eProject submission bundle. Its contents include the project specification (`App-BookStore.doc`), feedback form, status report, and student process guide. |
+| [`docs/diagrams/`](./docs/diagrams/README.md) | Mermaid architecture diagrams: DFDs, flowcharts, process diagrams, and database design. |
+| [`docs/screenshots/`](./docs/screenshots/) | App screenshots split into [`admin_side/`](./docs/screenshots/admin_side/) and [`customer_side/`](./docs/screenshots/customer_side/). |
+| [`docs/video/video_showcasing_the_application.mp4`](./docs/video/video_showcasing_the_application.mp4) | Full walkthrough video of the application. |
+| [`docs/login_credentials.txt`](./docs/login_credentials.txt) | Demo admin and customer account credentials for evaluation. |
 
 ### Architecture diagrams
 
@@ -26,16 +28,18 @@ The [`docs/diagrams/`](./docs/diagrams/README.md) folder contains Mermaid diagra
 | [Process Diagrams](./docs/diagrams/process-diagrams.md) | Sequence diagrams for registration, sign-in, cart, checkout, reviews, and admin actions. |
 | [Database Design](./docs/diagrams/database-design.md) | Firestore document model, ER diagram, field dictionary, relationships, and access rules. |
 
-### Related project documents (repository root)
+### Screenshots
 
-These root-level files are the same submission/process documents referenced by the packaged bundle:
+- [Customer-side screenshots](./docs/screenshots/customer_side/) — browsing, book details, cart, wishlist, orders, and profile.
+- [Admin-side screenshots](./docs/screenshots/admin_side/) — book, order, and account management screens.
 
-| File | Description |
-| --- | --- |
-| [`App-BookStore.doc`](./App-BookStore.doc) | Project specification: introduction/objectives and functional/non-functional requirements for the Book Store app. |
-| [`Readme-Student Guide-eProject Process.txt`](./Readme-Student%20Guide-eProject%20Process.txt) | eProject process guide (status reports and final submission instructions). |
-| [`eProject_Status_Report(V1).xls`](./eProject_Status_Report%28V1%29.xls) | eProject status report template/workbook. |
-| [`eProject_Feeback_Form.xls`](./eProject_Feeback_Form.xls) | eProject feedback form workbook. |
+### Demo video
+
+[Watch the application walkthrough](./docs/video/video_showcasing_the_application.mp4).
+
+### Demo credentials
+
+The demo admin and customer accounts are documented in [`docs/login_credentials.txt`](./docs/login_credentials.txt). These credentials are for local/eProject evaluation only; do not reuse them in production or publish them in a public repository.
 
 ## Technologies Used
 
@@ -161,13 +165,16 @@ The app/rules are organized around these collections:
 
 ```text
 .
-├── docs/                          # Submission/package artifacts
+├── docs/                          # Documentation and submission artifacts
+│   ├── diagrams/                  # Mermaid DFDs, flowcharts, process diagrams, DB design
+│   ├── screenshots/
+│   │   ├── admin_side/            # Admin workflow screenshots
+│   │   └── customer_side/         # Customer workflow screenshots
+│   ├── video/
+│   │   └── video_showcasing_the_application.mp4
 │   ├── App_BookStore.zip
-│   └── eProject Submission.xlsx
-├── App-BookStore.doc              # Project specification
-├── Readme-Student Guide-eProject Process.txt
-├── eProject_Status_Report(V1).xls
-├── eProject_Feeback_Form.xls
+│   ├── eProject Submission.xlsx
+│   └── login_credentials.txt      # Demo account credentials
 └── bookstore_app/                 # Flutter application
     ├── README.md                  # App-level Firebase/run notes
     ├── pubspec.yaml
@@ -243,3 +250,4 @@ The included test verifies case-insensitive book matching by title, author, and 
 - Disabling an account in the Admin tab blocks access inside this app; it does **not** disable the Firebase Authentication identity (that requires a trusted Admin SDK backend).
 - Firebase platform options in this repo are configured for Android and iOS.
 - The catalog starts empty until an admin adds books.
+- `docs/login_credentials.txt` contains plaintext demo passwords. Remove or rotate them before publishing the repository publicly.
