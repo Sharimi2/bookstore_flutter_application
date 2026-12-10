@@ -4,6 +4,7 @@ mixin _DiscoverSection on State<StoreScreen> {
   StoreService get _store;
   String get _search;
   set _search(String value);
+  TextEditingController get _searchController;
   String get _genre;
   set _genre(String value);
   String get _author;
@@ -46,27 +47,49 @@ mixin _DiscoverSection on State<StoreScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 10),
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Find your next favorite',
+                  'Discover books',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text('Thoughtful reads, ready to come home with you.'),
-                const SizedBox(height: 16),
+                const Text('Find a story worth getting lost in.'),
+                const SizedBox(height: 14),
                 TextField(
+                  controller: _searchController,
                   onChanged: (value) => setState(() => _search = value),
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText: 'Search title, author or genre',
-                    prefixIcon: Icon(Icons.search),
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: _search.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Clear search',
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _search = '');
+                            },
+                            icon: const Icon(Icons.close),
+                          ),
+                    filled: true,
+                    fillColor: Colors.white,
+                    contentPadding: EdgeInsets.symmetric(vertical: 14),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(16)),
+                      borderSide: BorderSide(color: Color(0xFFE9E6DE)),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(16)),
+                      borderSide: BorderSide(color: Color(0xFFE9E6DE)),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
@@ -81,34 +104,54 @@ mixin _DiscoverSection on State<StoreScreen> {
                           child: ChoiceChip(
                             label: Text(shelf),
                             selected: _shelf == shelf,
+                            showCheckmark: false,
+                            labelStyle: TextStyle(
+                              color: _shelf == shelf
+                                  ? Colors.white
+                                  : const Color(0xFF354139),
+                              fontWeight: FontWeight.w600,
+                            ),
+                            selectedColor: const Color(0xFF315847),
+                            backgroundColor: Colors.white,
+                            side: BorderSide(
+                              color: _shelf == shelf
+                                  ? const Color(0xFF315847)
+                                  : const Color(0xFFE9E6DE),
+                            ),
                             onSelected: (_) => setState(() => _shelf = shelf),
                           ),
                         ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 2),
                 Row(
                   children: [
-                    Expanded(
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
-                            for (final genre in ['All', ...genres])
-                              Padding(
-                                padding: const EdgeInsets.only(right: 8),
-                                child: FilterChip(
-                                  label: Text(genre),
-                                  selected: _genre == genre,
-                                  onSelected: (_) =>
-                                      setState(() => _genre = genre),
-                                ),
-                              ),
-                          ],
-                        ),
+                    Text(
+                      '${filteredBooks.length} '
+                      '${filteredBooks.length == 1 ? 'book' : 'books'}',
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
+                    const Spacer(),
+                    OutlinedButton.icon(
+                      onPressed: () => _showBookFilters(genres, authors),
+                      icon: Badge(
+                        isLabelVisible: _genre != 'All' || _author != 'All',
+                        child: const Icon(Icons.filter_list_rounded, size: 19),
+                      ),
+                      label: const Text('Filters'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFF315847),
+                        side: const BorderSide(color: Color(0xFFE0E5DF)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
                     PopupMenuButton<_SortMode>(
                       tooltip: 'Sort books',
                       initialValue: _sort,
@@ -131,31 +174,45 @@ mixin _DiscoverSection on State<StoreScreen> {
                           child: Text('Newest release'),
                         ),
                       ],
-                      child: const Padding(
-                        padding: EdgeInsets.all(10),
-                        child: Icon(Icons.tune),
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          border: Border.all(color: const Color(0xFFE0E5DF)),
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: const Icon(
+                          Icons.swap_vert_rounded,
+                          color: Color(0xFF315847),
+                        ),
                       ),
                     ),
                   ],
                 ),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
+                if (_genre != 'All' || _author != 'All') ...[
+                  const SizedBox(height: 2),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
                     children: [
-                      for (final author in ['All', ...authors])
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: FilterChip(
-                            label: Text(
-                              author == 'All' ? 'All authors' : author,
-                            ),
-                            selected: _author == author,
-                            onSelected: (_) => setState(() => _author = author),
-                          ),
+                      if (_genre != 'All')
+                        InputChip(
+                          label: Text(_genre),
+                          onDeleted: () => setState(() => _genre = 'All'),
+                          deleteIconColor: const Color(0xFF315847),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      if (_author != 'All')
+                        InputChip(
+                          label: Text(_author),
+                          onDeleted: () => setState(() => _author = 'All'),
+                          deleteIconColor: const Color(0xFF315847),
+                          visualDensity: VisualDensity.compact,
                         ),
                     ],
                   ),
-                ),
+                ],
               ],
             ),
           ),
@@ -213,6 +270,108 @@ mixin _DiscoverSection on State<StoreScreen> {
       );
     },
   );
+
+  Future<void> _showBookFilters(
+    List<String> genres,
+    List<String> authors,
+  ) async {
+    var selectedGenre = _genre;
+    var selectedAuthor = _author;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, updateSheet) => SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              20,
+              4,
+              20,
+              20 + MediaQuery.viewInsetsOf(context).bottom,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'Filter books',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<String>(
+                  initialValue: genres.contains(selectedGenre)
+                      ? selectedGenre
+                      : 'All',
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Genre'),
+                  items: ['All', ...genres]
+                      .map(
+                        (genre) => DropdownMenuItem(
+                          value: genre,
+                          child: Text(genre == 'All' ? 'All genres' : genre),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      updateSheet(() => selectedGenre = value);
+                    }
+                  },
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  initialValue: authors.contains(selectedAuthor)
+                      ? selectedAuthor
+                      : 'All',
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Author'),
+                  items: ['All', ...authors]
+                      .map(
+                        (author) => DropdownMenuItem(
+                          value: author,
+                          child: Text(author == 'All' ? 'All authors' : author),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      updateSheet(() => selectedAuthor = value);
+                    }
+                  },
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    TextButton(
+                      onPressed: () => updateSheet(() {
+                        selectedGenre = 'All';
+                        selectedAuthor = 'All';
+                      }),
+                      child: const Text('Clear'),
+                    ),
+                    const Spacer(),
+                    FilledButton(
+                      onPressed: () {
+                        setState(() {
+                          _genre = selectedGenre;
+                          _author = selectedAuthor;
+                        });
+                        Navigator.pop(sheetContext);
+                      },
+                      child: const Text('Show results'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 enum _SortMode { popular, priceLow, priceHigh, releaseDate }

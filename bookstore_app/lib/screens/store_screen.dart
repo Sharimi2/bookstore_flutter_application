@@ -31,6 +31,8 @@ class _StoreScreenState extends State<StoreScreen>
         _AdminSection {
   @override
   final _store = StoreService();
+  @override
+  final _searchController = TextEditingController();
   late final Future<void> _profileReady;
   @override
   int _tabIndex = 0;
@@ -44,6 +46,12 @@ class _StoreScreenState extends State<StoreScreen>
   String _shelf = 'All books';
   @override
   _SortMode _sort = _SortMode.popular;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
